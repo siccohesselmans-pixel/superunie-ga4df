@@ -56,7 +56,13 @@ WITH source_sessions_aggregation AS (
     s.last_non_direct_traffic_source.medium AS session_medium,
     s.last_non_direct_traffic_source.content AS session_content,
     s.last_non_direct_traffic_source.term AS session_term,
-    s.last_non_direct_traffic_source.default_channel_grouping AS session_default_channel_grouping,
+    CASE
+  WHEN s.last_non_direct_traffic_source.default_channel_grouping = '(Other)'
+   AND LOWER(s.last_non_direct_traffic_source.source) = 'adwords'
+   AND LOWER(s.last_non_direct_traffic_source.medium) = 'ppc'
+  THEN 'Paid Search'
+  ELSE s.last_non_direct_traffic_source.default_channel_grouping
+END AS session_default_channel_grouping,
 
     s.session_traffic_source_last_click.google_ads_campaign.campaign_name AS last_click_google_ads_campaign,
     s.session_traffic_source_last_click.manual_campaign.campaign_name AS last_click_campaign_name,
